@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atendimento Handcorp</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1d2433;
+      --muted: #5f6b7d;
+      --accent: #1f6feb;
+      --accent-dark: #1858c4;
+      --ok: #1a7f4b;
+      --off: #b42318;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: var(--card);
+      max-width: 480px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 40px 32px;
+      box-shadow: 0 8px 30px rgba(29, 36, 51, 0.08);
+      text-align: center;
+    }
+    .brand {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 26px; line-height: 1.25; margin-bottom: 12px; }
+    p { color: var(--muted); line-height: 1.55; font-size: 16px; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+    }
+    .status::before {
+      content: "";
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status.on { color: var(--ok); background: #e6f4ec; }
+    .status.off { color: var(--off); background: #fdecea; }
+    button {
+      margin-top: 28px;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-dark); }
+    button:disabled { background: #9aa4b2; cursor: default; }
+    .hint { margin-top: 16px; font-size: 14px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">Handcorp</div>
+
+    <!-- Mostrado no dia do atendimento -->
+    <section id="aberto" class="hidden">
+      <span class="status on">Atendimento disponível hoje</span>
+      <h1>Fale com a nossa equipe</h1>
+      <p>Este canal de atendimento funciona <strong>somente hoje, <span id="data-texto"></span></strong>.
+         Clique no botão abaixo ou no balão no canto da tela para iniciar a conversa.</p>
+      <button id="abrir-chat" disabled>Carregando chat...</button>
+      <p class="hint">A conversa abre nesta mesma página.</p>
+    </section>
+
+    <!-- Mostrado fora do dia -->
+    <section id="fechado" class="hidden">
+      <span class="status off">Atendimento encerrado</span>
+      <h1>Este canal não está mais disponível</h1>
+      <p>O atendimento por esta página funcionou apenas em <span id="data-texto-2"></span>.
+         Para falar com a gente, use os canais de suporte habituais.</p>
+    </section>
+  </main>
+
+  <script>
+    (function (d, t) {
+      // ===== CONFIGURAÇÃO =====
+      var DIA_DO_ATENDIMENTO = '2026-12-08';          // formato AAAA-MM-DD
+      var BASE_URL = 'https://atende.handcorp.com.br';
+      var WEBSITE_TOKEN = 'Vsvj6n1nyWSajCmSu31gdTiM'; // troque pelo token da caixa temporária
+      // ========================
+
+      var partes = DIA_DO_ATENDIMENTO.split('-');
+      var dataBR = partes[2] + '/' + partes[1] + '/' + partes[0];
+      d.getElementById('data-texto').textContent = dataBR;
+      d.getElementById('data-texto-2').textContent = dataBR;
+
+      var hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+
+      if (hoje !== DIA_DO_ATENDIMENTO) {
+        d.getElementById('fechado').classList.remove('hidden');
+        return; // o widget não é carregado
+      }
+
+      d.getElementById('aberto').classList.remove('hidden');
+
+      window.chatwootSettings = { locale: 'pt_BR', position: 'right' };
+
+      var botao = d.getElementById('abrir-chat');
+      window.addEventListener('chatwoot:ready', function () {
+        botao.disabled = false;
+        botao.textContent = 'Iniciar conversa';
+      });
+      botao.addEventListener('click', function () {
+        if (window.$chatwoot) window.$chatwoot.toggle('open');
+      });
+
+      var g = d.createElement(t), s = d.getElementsByTagName(t)[0];
+      g.src = BASE_URL + '/packs/js/sdk.js';
+      g.async = true;
+      s.parentNode.insertBefore(g, s);
+      g.onload = function () {
+        window.chatwootSDK.run({ websiteToken: WEBSITE_TOKEN, baseUrl: BASE_URL });
+      };
+      g.onerror = function () {
+        botao.textContent = 'Chat indisponível no momento';
+      };
+    })(document, 'script');
+  </script>
+</body>
+</html>
